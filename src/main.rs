@@ -59,7 +59,7 @@ fn main() {
                 | "--run"
         )
     );
-    dhrust::logs::init_console_and_file(base.join("Log"), !text_only, LogLevel::Info);
+    dhrust::logs::bridge::init(base.join("Log"), !text_only, LogLevel::Info);
     // 只要执行过就留痕：纯文本命令（-init/-status/-install…）此前不写日志，
     // 文件日志是惰性建目录的，导致程序目录里根本没有 Log/。这里先落一条再 flush。
     dhrust::info!(
@@ -372,6 +372,7 @@ fn register_agent_command(_base: &std::path::Path) -> i32 {
         return 1;
     };
     // 程序路径与工作目录由 `staragent::register` 取 `current_exe()` 及其父目录。
+    // audit-allow: R4 —— 本处是星尘影子目录的**识别与拦截**，不是把 shadow/ 当数据目录。
     // 若当前已在星尘影子目录里运行，取到的会是 shadow/…（配置/日志会跟错地方），
     // 因此注册必须在**实际目录**执行。
     if let Ok(exe) = std::env::current_exe() {
